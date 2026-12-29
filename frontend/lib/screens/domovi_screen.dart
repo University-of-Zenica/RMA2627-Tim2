@@ -4,10 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 class Dom {
   final String naziv, telefon, adresa, napomena;
-  final String? email;
+  final String? email, cijena;
   final int kapacitet;
   const Dom(this.naziv, this.telefon, this.adresa, this.napomena,
-      this.kapacitet, {this.email});
+      this.kapacitet, {this.email, this.cijena});
 }
 
 // Izvori: psbih.ba, rekreacija.ba, Via Dinarica (provjereno 29.12.2026).
@@ -16,6 +16,10 @@ const domovi = [
       'PD Željezara, 964 m. Dostupan vozilom.', 70, email: 'ramo_seper@hotmail.com'),
   Dom('Planinarski dom Lisac', '032407124', 'Planina Lisac, Zenica',
       'PD Tajan, 1012 m. Dolazi se samo pješice, otvoren cijele godine. Domar: 063 426 294.', 68),
+  // Izvor: novabila.info, članak od 14.7.2016.
+  Dom('Planinarski dom Paklarske stijene', '', 'Galica, Nova Bila',
+      'Na planini Galici. Cijena uključuje tuš i kuhinju.', 30,
+      cijena: '15 KM, članovi 10 KM, stranci 12 KM (podatak iz 2016)'),
 ];
 
 class Udruzenje {
@@ -48,7 +52,7 @@ class DomoviScreen extends StatelessWidget {
             for (final d in domovi)
               ListTile(
                 title: Text(d.naziv),
-                subtitle: Text('${d.kapacitet} ležaja, cijena na upit'),
+                subtitle: Text('${d.kapacitet} ležaja, ${d.cijena ?? 'cijena na upit'}'),
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => DomDetaljiScreen(d))),
               ),
@@ -125,9 +129,11 @@ class _State extends State<DomDetaljiScreen> {
         children: [
           Text('Kapacitet: ${d.kapacitet}'),
           Text(d.napomena),
+          Text('Cijena noćenja: ${d.cijena ?? 'na upit'}'),
           const Text('Cijenu i slobodna mjesta provjerite kod doma.'),
-          Text('Telefon: ${d.telefon}'),
-          TextButton.icon(
+          if (d.telefon.isNotEmpty) Text('Telefon: ${d.telefon}'),
+          if (d.telefon.isNotEmpty)
+            TextButton.icon(
               onPressed: () => launchUrl(Uri(scheme: 'tel', path: d.telefon)),
               icon: const Icon(Icons.call),
               label: const Text('Pozovi dom')),

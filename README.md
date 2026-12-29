@@ -22,7 +22,7 @@ Web: `flutter run -d chrome --web-port=5000`
 ## Ograničenja
 - Nema servera: podaci se čuvaju samo na uređaju (shared_preferences).
 - Rezervacija se ne šalje domu automatski; verifikacija vodiča je demonstracija.
-- Vodiči su probni. Cijene domova nisu unesene (na upit).
+- Vodiči su probni. Cijena je unesena samo za dom Paklarske stijene (podatak iz 2016), za ostale je na upit.
 - Udaljenost do GSS stanica je zračna, do centra grada.
 - Za lokaciju na Androidu potrebne su dozvole u AndroidManifest.xml.
 
