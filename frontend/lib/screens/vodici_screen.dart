@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/app_data.dart';
 import '../models/models.dart';
 import 'tura_detalji_screen.dart';
+import 'objave_screen.dart';
 
 class Vodic {
   final String ime, opis;
@@ -21,7 +22,13 @@ class VodiciScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Vodiči')),
+        appBar: AppBar(title: const Text('Vodiči'), actions: [
+          IconButton(
+              tooltip: 'Organizovane ture',
+              icon: const Icon(Icons.event),
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const ObjaveScreen()))),
+        ]),
         body: ListView(
           children: [
             for (final v in vodici)

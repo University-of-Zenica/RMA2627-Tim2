@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
@@ -19,7 +20,20 @@ class AppData extends ChangeNotifier {
   var _snimKm = 0.0;
   var _snimUspon = 0;
 
-  Future<void> dodajSnimak(double km, int uspon) async {
+  var rute = <String>[];
+  var vrhovi = <String>[];
+
+  Future<void> dodajVrh(String vrh) async {
+    vrhovi = [...vrhovi, vrh];
+    await _spremi();
+  }
+
+  Future<void> dodajSnimak(double km, int uspon, List<List<double>> tacke) async {
+    final d = DateTime.now();
+    rute = [
+      ...rute,
+      jsonEncode({'datum': '${d.day}.${d.month}.${d.year}.', 'km': km, 'uspon': uspon, 'tacke': tacke})
+    ];
     _snimKm += km;
     _snimUspon += uspon;
     await _spremi();
@@ -34,6 +48,8 @@ class AppData extends ChangeNotifier {
 
     prijave.addAll(nadji('prijave'));
     zavrsene.addAll(nadji('zavrsene'));
+    rute = p.getStringList('rute') ?? [];
+    vrhovi = p.getStringList('vrhovi') ?? [];
     _snimKm = p.getDouble('snimKm') ?? 0;
     _snimUspon = p.getInt('snimUspon') ?? 0;
     notifyListeners();
@@ -44,6 +60,8 @@ class AppData extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     await p.setStringList('prijave', [for (final t in prijave) t.naziv]);
     await p.setStringList('zavrsene', [for (final t in zavrsene) t.naziv]);
+    await p.setStringList('rute', rute);
+    await p.setStringList('vrhovi', vrhovi);
     await p.setDouble('snimKm', _snimKm);
     await p.setInt('snimUspon', _snimUspon);
   }

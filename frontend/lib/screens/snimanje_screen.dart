@@ -101,7 +101,8 @@ class _State extends State<SnimanjeScreen> {
       _javi('Premalo tačaka, tura nije spremljena.');
       return;
     }
-    await appData.dodajSnimak(_metri / 1000, _uspon.round());
+    await appData.dodajSnimak(_metri / 1000, _uspon.round(),
+        [for (final p in _tacke) [p.latitude, p.longitude]]);
     if (mounted) _javi('Tura je dodana u dnevnik.');
   }
 
