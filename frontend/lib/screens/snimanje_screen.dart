@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -60,8 +61,16 @@ class _State extends State<SnimanjeScreen> {
         ..start();
       _sat = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
       _sub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high, distanceFilter: 5),
+        locationSettings: defaultTargetPlatform == TargetPlatform.android
+            ? AndroidSettings(
+                accuracy: LocationAccuracy.high,
+                distanceFilter: 5,
+                foregroundNotificationConfig: const ForegroundNotificationConfig(
+                    notificationTitle: 'Planinar.BA',
+                    notificationText: 'Snimanje ture je u toku',
+                    enableWakeLock: true))
+            : const LocationSettings(
+                accuracy: LocationAccuracy.high, distanceFilter: 5),
       ).listen(_nova, onError: (_) {
         _javi('GPS signal je prekinut.');
       });
@@ -181,7 +190,7 @@ class _State extends State<SnimanjeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Držite ekran uključen dok snimate.',
+                  const Text('Ostavite aplikaciju otvorenu dok snimate.',
                       textAlign: TextAlign.center),
                   const SizedBox(height: 8),
                   FilledButton(

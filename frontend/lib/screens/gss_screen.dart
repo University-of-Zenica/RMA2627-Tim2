@@ -11,6 +11,7 @@ class GssScreen extends StatefulWidget {
 
 class _State extends State<GssScreen> {
   static const brojevi = {
+    'GSS Zenica (0-24)': '062997522',
     'Civilna zaštita': '121',
     'Policija': '122',
     'Vatrogasci': '123',
@@ -82,6 +83,10 @@ class _State extends State<GssScreen> {
                 leading: const Icon(Icons.call),
                 onTap: () => launchUrl(Uri(scheme: 'tel', path: b.value)),
               ),
+            const ListTile(
+                leading: Icon(Icons.home_work),
+                title: Text('GSS Stanica Zenica'),
+                subtitle: Text('Spasilačka stanica: Smetovski put bb\nSjedište: Velikog sudije Građeše 19')),
             const ListTile(title: Text('Sigurnosne upute (rade i offline)')),
             for (final u in upute.entries)
               ExpansionTile(

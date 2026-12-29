@@ -3,22 +3,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Dom {
-  final String naziv, kontakt;
-  final int kapacitet, cijena;
-  final double lat, lng;
-  const Dom(this.naziv, this.kontakt, this.kapacitet, this.cijena,
-      this.lat, this.lng);
+  final String naziv, telefon, adresa, napomena;
+  final String? email;
+  final int kapacitet;
+  const Dom(this.naziv, this.telefon, this.adresa, this.napomena,
+      this.kapacitet, {this.email});
 }
 
-// Probni podaci, zamijeniti stvarnim.
+// Izvori: psbih.ba, rekreacija.ba, Via Dinarica (provjereno 29.12.2026).
 const domovi = [
-  Dom('Probni dom A', 'kontakt@primjer.ba', 20, 15, 44.2, 17.9),
-  Dom('Probni dom B', 'info@primjer.ba', 40, 20, 44.3, 17.8),
+  Dom('Planinarski dom Smet', '061824070', 'Smetovi, Zenica',
+      'PD Željezara, 964 m. Dostupan vozilom.', 70, email: 'ramo_seper@hotmail.com'),
+  Dom('Planinarski dom Lisac', '032407124', 'Planina Lisac, Zenica',
+      'PD Tajan, 1012 m. Dolazi se pješice.', 68),
 ];
 
 const udruzenja = {
-  'Probno udruženje A': 'Organizuje izlete. kontakt@primjer.ba',
-  'Probno udruženje B': 'Održava staze. info@primjer.ba',
+  'PD Tajan Zenica': '032407124',
+  'PD Željezara Zenica (dom Smet)': '061824070',
+  'PD ABC Zenica': '061744696',
 };
 
 class DomoviScreen extends StatelessWidget {
@@ -32,7 +35,7 @@ class DomoviScreen extends StatelessWidget {
             for (final d in domovi)
               ListTile(
                 title: Text(d.naziv),
-                subtitle: Text('${d.kapacitet} mjesta, ${d.cijena} KM po noći'),
+                subtitle: Text('${d.kapacitet} ležaja, cijena na upit'),
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => DomDetaljiScreen(d))),
               ),
@@ -40,7 +43,12 @@ class DomoviScreen extends StatelessWidget {
             for (final u in udruzenja.entries)
               ExpansionTile(
                 title: Text(u.key),
-                children: [ListTile(title: Text(u.value))],
+                children: [
+                  ListTile(
+                      leading: const Icon(Icons.call),
+                      title: Text(u.value),
+                      onTap: () => launchUrl(Uri(scheme: 'tel', path: u.value))),
+                ],
               ),
           ],
         ),
@@ -97,12 +105,16 @@ class _State extends State<DomDetaljiScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text('Kapacitet: ${d.kapacitet}'),
-          Text('Cijena: ${d.cijena} KM po noći'),
-          Text('Kontakt: ${d.kontakt}'),
-          Text('GPS: ${d.lat}, ${d.lng}'),
+          Text(d.napomena),
+          const Text('Cijenu i slobodna mjesta provjerite kod doma.'),
+          Text('Telefon: ${d.telefon}'),
+          TextButton.icon(
+              onPressed: () => launchUrl(Uri(scheme: 'tel', path: d.telefon)),
+              icon: const Icon(Icons.call),
+              label: const Text('Pozovi dom')),
           TextButton.icon(
               onPressed: () => launchUrl(Uri.https('www.google.com',
-                  '/maps/search/', {'api': '1', 'query': '${d.lat},${d.lng}'})),
+                  '/maps/search/', {'api': '1', 'query': '${d.naziv}, ${d.adresa}'})),
               icon: const Icon(Icons.map),
               label: const Text('Prikaži lokaciju')),
           const SizedBox(height: 24),
@@ -113,6 +125,13 @@ class _State extends State<DomDetaljiScreen> {
             Text('Vaša rezervacija: $_rezervacija'),
             TextButton(
                 onPressed: _otkazi, child: const Text('Otkaži rezervaciju')),
+            if (d.email != null)
+              OutlinedButton.icon(
+                  onPressed: () => launchUrl(Uri.parse(
+                      'mailto:${d.email}?subject=${Uri.encodeComponent('Upit za rezervaciju')}'
+                      '&body=${Uri.encodeComponent('Poštovani, želim rezervisati noćenje za $_rezervacija')}')),
+                  icon: const Icon(Icons.email),
+                  label: const Text('Pošalji upit domu')),
           ],
         ],
       ),
