@@ -5,6 +5,6 @@ void main() {
   testWidgets('početni ekran prikazuje module', (tester) async {
     await tester.pumpWidget(const PlaninarApp(prijavljen: true));
     expect(find.text('Ture i izazovi'), findsOneWidget);
-    expect(find.text('Moj dnevnik'), findsOneWidget);
+    expect(find.text('Dnevnik'), findsOneWidget);
   });
 }

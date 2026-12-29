@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
-import '../data/auth.dart';
 import '../theme.dart';
-import 'login_screen.dart';
 import 'dnevnik_screen.dart';
 import 'domovi_screen.dart';
 import 'gss_screen.dart';
@@ -12,118 +10,89 @@ import 'snimanje_screen.dart';
 import 'ture_screen.dart';
 import 'vodici_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _State();
+}
+
+class _State extends State<HomeScreen> {
+  var _tab = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: const [_Pocetna(), DnevnikScreen(), ProfilScreen()][_tab],
+        bottomNavigationBar: NavigationBar(
+          backgroundColor: Colors.white,
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Početna'),
+            NavigationDestination(icon: Icon(Icons.book_outlined), selectedIcon: Icon(Icons.book), label: 'Dnevnik'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
+          ],
+        ),
+      );
+}
+
+class _Pocetna extends StatelessWidget {
+  const _Pocetna();
 
   void _otvori(BuildContext context, Widget ekran) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => ekran));
 
   @override
   Widget build(BuildContext context) {
-    final moduli = <(String, IconData, Widget)>[
-      ('Zanimljiva mjesta', Icons.place, const ListaScreen('Zanimljiva mjesta', mjesta)),
-      ('Ture i izazovi', Icons.hiking, const TureScreen()),
-      ('Domovi i udruženja', Icons.cabin, const DomoviScreen()),
-      ('Vodiči', Icons.badge, const VodiciScreen()),
-      ('Moj dnevnik', Icons.book, const DnevnikScreen()),
-      ('Sigurnost i pomoć', Icons.sos, const GssScreen()),
+    final moduli = <(String, String, IconData, Widget)>[
+      ('Zanimljiva mjesta', 'Vidikovci, izvori, znamenitosti', Icons.place_outlined, const ListaScreen('Zanimljiva mjesta', mjesta)),
+      ('Ture i izazovi', 'Staze, rute i bedževi', Icons.hiking, const TureScreen()),
+      ('Domovi i udruženja', 'Smještaj i kontakti', Icons.cabin_outlined, const DomoviScreen()),
+      ('Vodiči', 'Profili i organizovane ture', Icons.badge_outlined, const VodiciScreen()),
+      ('Sigurnost i pomoć', 'SOS, GSS i upute', Icons.health_and_safety_outlined, const GssScreen()),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Planinar.BA'), actions: [
-        IconButton(
-            tooltip: 'Moj profil',
-            icon: const Icon(Icons.person),
-            onPressed: () => _otvori(context, const ProfilScreen())),
-        IconButton(
-            tooltip: 'Odjava',
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await Auth.odjavi();
-              if (!context.mounted) return;
-              Navigator.pushReplacement(context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()));
-            }),
-      ]),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CustomPaint(
-              painter: _Planine(),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          CustomPaint(
+            painter: _Planine(),
+            child: const SafeArea(
+              bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 72),
-                child: ListenableBuilder(
-                  listenable: appData,
-                  builder: (context, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Markacija(velicina: 36),
-                      const SizedBox(height: 16),
-                      const Text('Kuda danas?',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 34,
-                              fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 8),
-                      Text(
-                          'Prešli ste ${appData.km.toStringAsFixed(1)} km i ${appData.uspon} m uspona',
-                          style: const TextStyle(color: Colors.white70, fontSize: 16)),
-                    ],
-                  ),
+                padding: EdgeInsets.fromLTRB(20, 24, 20, 72),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Markacija(velicina: 26),
+                      SizedBox(width: 10),
+                      Text('Planinar.BA', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                    ]),
+                    SizedBox(height: 14),
+                    Text('Kuda danas?', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
+                  ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: markacija),
-                      onPressed: () => _otvori(context, const SnimanjeScreen()),
-                      icon: const Icon(Icons.route),
-                      label: const Text('Kreni na rutu')),
-                  const SizedBox(height: 16),
-                  LayoutBuilder(
-                    builder: (context, c) => Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        for (final (naziv, ikona, ekran) in moduli)
-                          SizedBox(
-                            width: (c.maxWidth - 12) / 2,
-                            child: Material(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(18),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(18),
-                                onTap: () => _otvori(context, ekran),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(ikona, size: 32, color: suma),
-                                      const SizedBox(height: 20),
-                                      Text(naziv,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w700)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: markacija),
+                    onPressed: () => _otvori(context, const SnimanjeScreen()),
+                    icon: const Icon(Icons.route),
+                    label: const Text('Kreni na rutu')),
+                const SizedBox(height: 16),
+                for (final (naziv, opis, ikona, ekran) in moduli)
+                  Stavka(ikona, naziv, opis: opis, onTap: () => _otvori(context, ekran)),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

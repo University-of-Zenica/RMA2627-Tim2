@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
 import '../models/models.dart';
+import '../theme.dart';
 import '../widgets/dodaci.dart';
 
 class TuraDetaljiScreen extends StatelessWidget {
@@ -15,15 +16,22 @@ class TuraDetaljiScreen extends StatelessWidget {
           builder: (context, _) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Kartica(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(children: [
+                    Broj('${tura.km}', 'km'),
+                    Broj('${tura.uspon}', 'm uspona'),
+                    Broj(tura.tezina, 'težina'),
+                  ]),
+                ),
+              ),
               Text(tura.opis),
-              const SizedBox(height: 16),
-              Text('Težina: ${tura.tezina}'),
-              Text('Dužina: ${tura.km} km'),
-              Text('Visinska razlika: ${tura.uspon} m'),
+              const Naslov('Ruta'),
               RutaTure(tura.naziv),
               const SizedBox(height: 24),
               if (appData.zavrsene.contains(tura))
-                const Text('Tura je završena i bedž je dodan u dnevnik.')
+                const Text('Tura je završena i bedž je dodan na vaš profil.')
               else if (appData.prijave.contains(tura)) ...[
                 FilledButton(
                     onPressed: () => appData.zavrsi(tura),

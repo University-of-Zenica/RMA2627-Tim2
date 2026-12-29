@@ -156,15 +156,6 @@ class _State extends State<SnimanjeScreen> {
     if (mounted) _javi('GPX je kopiran.');
   }
 
-  Widget _broj(String vrijednost, String opis) => Expanded(
-        child: Column(children: [
-          Text(vrijednost,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
-          Text(opis, style: const TextStyle(color: Colors.white70)),
-        ]),
-      );
-
   @override
   Widget build(BuildContext context) {
     final snima = _sub != null;
@@ -177,36 +168,36 @@ class _State extends State<SnimanjeScreen> {
         appBar: AppBar(title: const Text('Snimanje ture')),
         body: Column(children: [
           Container(
-            color: bor,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 14),
             child: Row(children: [
-              _broj((_metri / 1000).toStringAsFixed(2), 'km'),
-              _broj('${_uspon.round()}', 'm uspona'),
-              _broj('${t.inHours}:${dva(t.inMinutes % 60)}:${dva(t.inSeconds % 60)}',
-                  'vrijeme'),
+              Broj((_metri / 1000).toStringAsFixed(2), 'km'),
+              Broj('${_uspon.round()}', 'm uspona'),
+              Broj('${t.inHours}:${dva(t.inMinutes % 60)}:${dva(t.inSeconds % 60)}', 'vrijeme'),
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(children: [
-              DropdownButton<Vrh>(
-                value: _cilj,
-                hint: const Text('Izaberite ciljni vrh'),
-                items: [
-                  for (final v in bazaVrhova)
-                    DropdownMenuItem(value: v, child: Text(v.naziv)),
-                ],
-                onChanged: (v) {
-                  setState(() => _cilj = v);
-                  if (v != null) _mapa.move(LatLng(v.lat, v.lng), 13);
-                },
-              ),
-              const Spacer(),
-              if (_cilj != null && _tacke.isNotEmpty)
-                Text(
-                    'Još ${(Geolocator.distanceBetween(_tacke.last.latitude, _tacke.last.longitude, _cilj!.lat, _cilj!.lng) / 1000).toStringAsFixed(2)} km zračno'),
-            ]),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: DropdownButton<Vrh>(
+              isExpanded: true,
+              value: _cilj,
+              hint: const Text('Ciljni vrh (nije obavezno)'),
+              items: [
+                for (final v in bazaVrhova)
+                  DropdownMenuItem(value: v, child: Text(v.naziv)),
+              ],
+              onChanged: (v) {
+                setState(() => _cilj = v);
+                if (v != null) _mapa.move(LatLng(v.lat, v.lng), 13);
+              },
+            ),
           ),
+          if (_cilj != null && _tacke.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                  'Do cilja još ${(Geolocator.distanceBetween(_tacke.last.latitude, _tacke.last.longitude, _cilj!.lat, _cilj!.lng) / 1000).toStringAsFixed(2)} km zračno'),
+            ),
           Expanded(
             child: FlutterMap(
               mapController: _mapa,

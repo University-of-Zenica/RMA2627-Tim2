@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/models.dart';
+import '../theme.dart';
 import '../widgets/dodaci.dart';
 
 class MjestoDetaljiScreen extends StatefulWidget {
@@ -69,31 +70,31 @@ class _State extends State<MjestoDetaljiScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(m.opis),
-          Text('GPS: ${m.lat}, ${m.lng}'),
-          Galerija(m.naziv),
-          Text('Prosječna ocjena: $_prosjek'),
+          Text(m.opis, style: const TextStyle(fontSize: 16, height: 1.4)),
+          const SizedBox(height: 8),
+          Text('${m.kategorija}. GPS: ${m.lat}, ${m.lng}',
+              style: const TextStyle(color: magla)),
+          Text('Prosječna ocjena: $_prosjek', style: const TextStyle(color: magla)),
           const SizedBox(height: 16),
           FilledButton.icon(
               onPressed: _navigiraj,
               icon: const Icon(Icons.navigation),
               label: const Text('Navigiraj')),
-          const SizedBox(height: 24),
-          DropdownButton<int>(
-            value: _ocjena,
-            onChanged: (o) => setState(() => _ocjena = o!),
-            items: [
-              for (var i = 1; i <= 5; i++)
-                DropdownMenuItem(value: i, child: Text('Ocjena $i')),
-            ],
-          ),
+          Galerija(m.naziv),
+          const Naslov('Vaša recenzija'),
+          Zvjezdice(_ocjena, (o) => setState(() => _ocjena = o)),
           TextField(
               controller: _unos,
-              decoration: const InputDecoration(labelText: 'Vaša recenzija'),
+              decoration: InputDecoration(
+                  hintText: 'Kako vam se svidjelo?',
+                  suffixIcon: IconButton(
+                      tooltip: 'Dodaj recenziju',
+                      icon: const Icon(Icons.send),
+                      onPressed: _dodaj)),
               onSubmitted: (_) => _dodaj()),
-          TextButton(onPressed: _dodaj, child: const Text('Dodaj recenziju')),
-          for (final r in _recenzije)
-            ListTile(leading: const Icon(Icons.comment), title: Text(r)),
+          const SizedBox(height: 12),
+          for (final r in _recenzije.reversed)
+            Kartica(child: ListTile(title: Text(r))),
         ],
       ),
     );

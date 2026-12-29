@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
+import '../theme.dart';
 import 'mjesto_detalji_screen.dart';
 import 'mapa_screen.dart';
 
@@ -24,27 +25,32 @@ class _State extends State<ListaScreen> {
             (_kategorija == null || s.kategorija == _kategorija) &&
             '${s.naziv} ${s.opis}'.toLowerCase().contains(_upit))
         .toList();
+    const ikone = {
+      'Kultura': Icons.account_balance_outlined,
+      'Planina': Icons.terrain,
+      'Jezero': Icons.water,
+      'Pećina': Icons.landscape_outlined,
+      'Vidikovac': Icons.visibility_outlined,
+      'Izvor': Icons.water_drop_outlined,
+    };
     return Scaffold(
-      appBar: AppBar(title: Text(widget.naslov), actions: [
-        IconButton(
-            tooltip: 'Mapa',
-            icon: const Icon(Icons.map),
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => MapaScreen(vidljive)))),
-      ]),
+      appBar: AppBar(title: Text(widget.naslov)),
+      floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => MapaScreen(vidljive))),
+          icon: const Icon(Icons.map),
+          label: const Text('Mapa')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              onChanged: (v) => setState(() => _upit = v.trim().toLowerCase()),
-              decoration: const InputDecoration(
-                  labelText: 'Pretraži mjesta', prefixIcon: Icon(Icons.search)),
-            ),
+          TextField(
+            onChanged: (v) => setState(() => _upit = v.trim().toLowerCase()),
+            decoration: const InputDecoration(
+                hintText: 'Pretraži mjesta', prefixIcon: Icon(Icons.search)),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Wrap(spacing: 8, children: [
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
               for (final k in kategorije)
                 FilterChip(
                   label: Text(k),
@@ -58,9 +64,10 @@ class _State extends State<ListaScreen> {
                 padding: EdgeInsets.all(24),
                 child: Text('Nema rezultata. Promijenite pretragu ili filter.')),
           for (final s in vidljive)
-            ListTile(
-              title: Text(s.naziv),
-              subtitle: Text('${s.kategorija}: ${s.opis}'),
+            Stavka(
+              ikone[s.kategorija] ?? Icons.place_outlined,
+              s.naziv,
+              opis: s.opis,
               onTap: s.lat == null
                   ? null
                   : () => Navigator.push(context,

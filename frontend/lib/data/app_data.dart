@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
+import 'vrhovi.dart';
 
 // Mjesta: koordinate s PeakVisor i Wikipedije (29.12.2026). Ture su ispod.
 const mjesta = [
@@ -109,6 +110,21 @@ class AppData extends ChangeNotifier {
         ...bedzevi,
         for (final s in vrhovi) jsonDecode(s)['naziv'] as String
       }.length;
+
+  /// Svi bedževi: (naziv, kako se osvaja, osvojen).
+  List<(String, String, bool)> get kolekcija => [
+        for (final v in bazaVrhova)
+          (v.naziv, 'Dođite na vrh dok snimate', bedzevi.contains(v.naziv)),
+        ('Prvih 10 km', 'Pređite 10 km', km >= 10),
+        ('100 km', 'Pređite 100 km', km >= 100),
+        ('1000 m uspona', 'Skupite 1000 m uspona', uspon >= 1000),
+        ('Prvi vrh', 'Zabilježite jedan vrh', brojVrhova >= 1),
+        ('5 vrhova', 'Zabilježite pet vrhova', brojVrhova >= 5),
+        for (final t in ture)
+          if (zavrsene.contains(t)) (t.naziv, 'Završena tura', true),
+      ];
+
+  int get brojBedzeva => kolekcija.where((b) => b.$3).length;
 
   double get km => zavrsene.fold(_snimKm, (s, t) => s + t.km);
   int get uspon => zavrsene.fold(_snimUspon, (s, t) => s + t.uspon);

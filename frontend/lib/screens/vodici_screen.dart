@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/app_data.dart';
 import '../models/models.dart';
+import '../theme.dart';
 import 'tura_detalji_screen.dart';
 import 'objave_screen.dart';
 import 'verifikacija_screen.dart';
@@ -23,30 +24,24 @@ class VodiciScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Vodiči'), actions: [
-          IconButton(
-              tooltip: 'Verifikacija vodiča',
-              icon: const Icon(Icons.how_to_reg),
-              onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const VerifikacijaScreen()))),
-          IconButton(
-              tooltip: 'Organizovane ture',
-              icon: const Icon(Icons.event),
-              onPressed: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const ObjaveScreen()))),
-        ]),
+        appBar: AppBar(title: const Text('Vodiči')),
         body: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            for (final v in vodici)
-              ListTile(
-                leading: const Icon(Icons.verified),
-                title: Text(v.ime),
-                subtitle: Text(v.opis),
+            Stavka(Icons.event, 'Organizovane ture',
+                opis: 'Objavite turu i prijavite učesnike',
                 onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => VodicDetaljiScreen(v))),
-              ),
+                    MaterialPageRoute(builder: (_) => const ObjaveScreen()))),
+            Stavka(Icons.how_to_reg, 'Postanite vodič',
+                opis: 'Zahtjev za verifikaciju (demo)',
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const VerifikacijaScreen()))),
+            const Naslov('Naši vodiči'),
+            for (final v in vodici)
+              Stavka(Icons.person_outline, v.ime,
+                  opis: v.opis,
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => VodicDetaljiScreen(v)))),
           ],
         ),
       );
@@ -118,14 +113,7 @@ class _State extends State<VodicDetaljiScreen> {
                       builder: (_) => TuraDetaljiScreen(v.tura))),
               child: Text('Pogledaj turu: ${v.tura.naziv}')),
           const SizedBox(height: 24),
-          DropdownButton<int>(
-            value: _ocjena,
-            onChanged: (o) => setState(() => _ocjena = o!),
-            items: [
-              for (var i = 1; i <= 5; i++)
-                DropdownMenuItem(value: i, child: Text('Ocjena $i')),
-            ],
-          ),
+          Zvjezdice(_ocjena, (o) => setState(() => _ocjena = o)),
           TextField(
               controller: _unos,
               decoration: const InputDecoration(labelText: 'Vaša recenzija')),

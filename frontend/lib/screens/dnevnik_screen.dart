@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import '../data/app_data.dart';
-import '../data/vrhovi.dart';
 import '../theme.dart';
 
 class DnevnikScreen extends StatelessWidget {
@@ -51,63 +50,40 @@ class DnevnikScreen extends StatelessWidget {
         body: ListenableBuilder(
           listenable: appData,
           builder: (context, _) => ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              ListTile(
-                title: Text(
-                    '${appData.km.toStringAsFixed(1)} km, ${appData.uspon} m uspona'),
-                subtitle: Text(
-                    'Bedževa: ${appData.zavrsene.length + appData.bedzevi.length}, vrhova: ${appData.brojVrhova}'),
-              ),
-              ListTile(
-                title: const Text('Napredak do cilja od 100 km'),
-                subtitle: LinearProgressIndicator(
-                    value: (appData.km / 100).clamp(0, 1).toDouble()),
-              ),
-              for (final v in bazaVrhova)
-                ListTile(
-                  leading: Icon(appData.bedzevi.contains(v.naziv)
-                      ? Icons.military_tech
-                      : Icons.lock_outline),
-                  title: Text('${v.naziv}, ${v.visina} m'),
-                  subtitle: Text(appData.bedzevi.contains(v.naziv)
-                      ? 'Bedž osvojen'
-                      : 'Dođite na vrh dok snimate rutu'),
+              Kartica(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        Broj(appData.km.toStringAsFixed(1), 'km'),
+                        Broj('${appData.uspon}', 'm uspona'),
+                        Broj('${appData.brojVrhova}', 'vrhova'),
+                      ]),
+                      const SizedBox(height: 16),
+                      LinearProgressIndicator(
+                          minHeight: 8,
+                          borderRadius: BorderRadius.circular(8),
+                          value: (appData.km / 100).clamp(0, 1).toDouble()),
+                      const SizedBox(height: 6),
+                      const Text('Napredak do 100 km',
+                          style: TextStyle(fontSize: 13, color: magla)),
+                    ],
+                  ),
                 ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton.icon(
-                    onPressed: () => _dodajVrh(context),
-                    icon: const Icon(Icons.flag),
-                    label: const Text('Osvojio sam vrh')),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Wrap(spacing: 8, children: [
-                  for (final (naziv, osvojen) in [
-                    ('Prvih 10 km', appData.km >= 10),
-                    ('100 km', appData.km >= 100),
-                    ('1000 m uspona', appData.uspon >= 1000),
-                    ('Prvi vrh', appData.brojVrhova >= 1),
-                    ('5 vrhova', appData.brojVrhova >= 5),
-                  ])
-                    Chip(
-                      avatar: Icon(osvojen ? Icons.military_tech : Icons.lock_outline),
-                      label: Text(naziv),
-                    ),
-                ]),
-              ),
-              for (final v in appData.vrhovi.map((s) => jsonDecode(s)))
-                ListTile(
-                    leading: const Icon(Icons.terrain),
-                    title: Text(v['naziv']),
-                    subtitle: Text(v['opis'])),
+              const Naslov('Snimljene rute'),
+              if (appData.rute.isEmpty)
+                const Stavka(Icons.route, 'Još nema ruta',
+                    opis: 'Na početnoj izaberite "Kreni na rutu".'),
               for (final r in appData.rute.reversed.map((s) => jsonDecode(s)))
-                ListTile(
-                  leading: const Icon(Icons.route),
-                  title: Text('Ruta ${r['datum']}'),
-                  subtitle: Text(
-                      '${(r['km'] as num).toStringAsFixed(2)} km, ${r['uspon']} m uspona'),
-                  trailing: const Icon(Icons.map),
+                Stavka(
+                  Icons.route,
+                  'Ruta ${r['datum']}',
+                  opis: '${(r['km'] as num).toStringAsFixed(2)} km, ${r['uspon']} m uspona',
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -117,10 +93,19 @@ class DnevnikScreen extends StatelessWidget {
                                       (t[1] as num).toDouble())
                               ]))),
                 ),
+              const Naslov('Osvojeni vrhovi'),
+              for (final v in appData.bedzevi)
+                Stavka(Icons.terrain, v, opis: 'Potvrđen GPS-om'),
+              for (final v in appData.vrhovi.map((s) => jsonDecode(s)))
+                Stavka(Icons.terrain, v['naziv'], opis: v['opis']),
+              OutlinedButton.icon(
+                  onPressed: () => _dodajVrh(context),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Dodaj osvojeni vrh')),
+              if (appData.zavrsene.isNotEmpty) const Naslov('Završene ture'),
               for (final t in appData.zavrsene)
-                ListTile(
-                    leading: const Icon(Icons.military_tech),
-                    title: Text(t.naziv)),
+                Stavka(Icons.check_circle_outline, t.naziv,
+                    opis: '${t.km} km, ${t.uspon} m uspona'),
             ],
           ),
         ),

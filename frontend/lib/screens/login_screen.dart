@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/auth.dart';
+import '../theme.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -43,14 +44,25 @@ class _State extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final akcija = _registracija ? 'Registruj se' : 'Prijavi se';
     return Scaffold(
-      appBar: AppBar(title: const Text('Planinar.BA')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
+      body: SafeArea(
+        child: Center(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(24),
+            children: [
+          const Center(child: Markacija(velicina: 64)),
+          const SizedBox(height: 16),
+          const Text('Planinar.BA',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: bor)),
+          Text(_registracija ? 'Napravite račun' : 'Prijavite se na svoj račun',
+              textAlign: TextAlign.center, style: const TextStyle(color: magla)),
+          const SizedBox(height: 28),
           TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(labelText: 'Email')),
+          const SizedBox(height: 12),
           TextField(
               controller: _lozinka,
               obscureText: true,
@@ -63,7 +75,9 @@ class _State extends State<LoginScreen> {
               child: Text(_registracija
                   ? 'Već imate račun? Prijavite se'
                   : 'Nemate račun? Registrujte se')),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

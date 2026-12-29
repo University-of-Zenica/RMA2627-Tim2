@@ -19,6 +19,17 @@ class PlaninarApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'Planinar.BA',
         theme: tema,
+        debugShowCheckedModeBanner: false,
+        // Na širokom ekranu (laptop) aplikacija ostaje širine telefona.
+        builder: (context, child) => ColoredBox(
+          color: rub,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: child,
+            ),
+          ),
+        ),
         home: prijavljen ? const HomeScreen() : const LoginScreen(),
       );
 }

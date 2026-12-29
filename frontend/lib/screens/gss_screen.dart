@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../theme.dart';
 
 class GssScreen extends StatefulWidget {
   const GssScreen({super.key});
@@ -93,9 +94,15 @@ class _State extends State<GssScreen> {
     }
   }
 
-  Future<void> _posalji() => launchUrl(Uri.parse('sms:?body=' +
-      Uri.encodeComponent('SOS! Trebam pomoć. Moja lokacija: '
-          'https://maps.google.com/?q=$_lokacija')));
+  Future<void> _posalji() async {
+    if (_lokacija == null) await _dohvati();
+    if (_lokacija == null) return;
+    final tekst = 'SOS! Trebam pomoć. Moja lokacija: https://maps.google.com/?q=$_lokacija';
+    await launchUrl(Uri.parse('sms:?body=${Uri.encodeComponent(tekst)}'));
+  }
+
+  void _zovi(String broj) =>
+      launchUrl(Uri(scheme: 'tel', path: broj.replaceAll(' ', '')));
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -103,52 +110,60 @@ class _State extends State<GssScreen> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(_poruka),
-            const SizedBox(height: 12),
             FilledButton.icon(
-                onPressed: _dohvati,
-                icon: const Icon(Icons.my_location),
-                label: const Text('Dohvati lokaciju')),
+                style: FilledButton.styleFrom(
+                    backgroundColor: markacija,
+                    minimumSize: const Size.fromHeight(72)),
+                onPressed: () => _zovi('062997522'),
+                icon: const Icon(Icons.sos, size: 32),
+                label: const Text('Pozovi GSS Zenica')),
+            const SizedBox(height: 10),
             OutlinedButton.icon(
-                onPressed: _lokacija == null ? null : _posalji,
-                icon: const Icon(Icons.sos),
-                label: const Text('Pripremi SOS poruku')),
-            OutlinedButton.icon(
-                onPressed: _dohvati,
-                icon: const Icon(Icons.local_hospital),
-                label: const Text('Najbliže GSS stanice')),
-            if (_pozicija != null)
-              Text(
-                  'Najbliža: GSS ${_poBlizini.first.key}, oko ${_udaljenost(_poBlizini.first.key).round()} km zračno. Spisak je poredan po blizini.'),
-            const SizedBox(height: 16),
+                onPressed: _posalji,
+                icon: const Icon(Icons.sms_outlined),
+                label: const Text('Pošalji moju lokaciju porukom')),
+            const SizedBox(height: 8),
+            Text(_poruka, textAlign: TextAlign.center, style: const TextStyle(color: magla)),
+            const Naslov('Hitni brojevi'),
             for (final b in brojevi.entries)
-              ListTile(
-                title: Text(b.key),
-                trailing: Text(b.value),
-                leading: const Icon(Icons.call),
-                onTap: () => launchUrl(Uri(scheme: 'tel', path: b.value)),
+              Stavka(Icons.call, b.key,
+                  onTap: () => _zovi(b.value), kraj: Text(b.value)),
+            const Naslov('GSS stanice u BiH'),
+            Kartica(
+              child: ExpansionTile(
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: const Icon(Icons.home_work_outlined),
+                title: Text(_pozicija == null
+                    ? 'Spisak stanica'
+                    : 'Najbliža: ${_poBlizini.first.key}'),
+                children: [
+                  if (_pozicija == null)
+                    TextButton.icon(
+                        onPressed: _dohvati,
+                        icon: const Icon(Icons.my_location),
+                        label: const Text('Poredaj po blizini')),
+                  for (final g in _poBlizini)
+                    ListTile(
+                      title: Text(g.key),
+                      subtitle: Text(_pozicija == null
+                          ? g.value
+                          : '${g.value}, oko ${_udaljenost(g.key).round()} km zračno'),
+                      trailing: const Icon(Icons.call),
+                      onTap: () => _zovi(g.value),
+                    ),
+                ],
               ),
-            ExpansionTile(
-              leading: const Icon(Icons.home_work),
-              title: const Text('GSS stanice u BiH'),
-              children: [
-                for (final g in _poBlizini)
-                  ListTile(
-                    title: Text(g.key),
-                    subtitle: Text(_pozicija == null
-                        ? g.value
-                        : '${g.value}, oko ${_udaljenost(g.key).round()} km'),
-                    trailing: const Icon(Icons.call),
-                    onTap: () => launchUrl(Uri(
-                        scheme: 'tel', path: g.value.replaceAll(' ', ''))),
-                  ),
-              ],
             ),
-            const ListTile(title: Text('Sigurnosne upute (rade i offline)')),
+            const Naslov('Sigurnosne upute (rade i offline)'),
             for (final u in upute.entries)
-              ExpansionTile(
-                title: Text(u.key),
-                children: [ListTile(title: Text(u.value))],
+              Kartica(
+                child: ExpansionTile(
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  title: Text(u.key),
+                  children: [ListTile(title: Text(u.value))],
+                ),
               ),
           ],
         ),

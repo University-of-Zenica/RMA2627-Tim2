@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../theme.dart';
 
 class Dom {
   final String naziv, telefon, adresa, napomena;
@@ -48,30 +49,34 @@ class DomoviScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Domovi i udruženja')),
         body: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
             for (final d in domovi)
-              ListTile(
-                title: Text(d.naziv),
-                subtitle: Text('${d.kapacitet} ležaja, ${d.cijena ?? 'cijena na upit'}'),
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => DomDetaljiScreen(d))),
-              ),
-            const ListTile(title: Text('Planinarska udruženja')),
+              Stavka(Icons.cabin_outlined, d.naziv,
+                  opis: '${d.kapacitet} ležaja. ${d.adresa}',
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => DomDetaljiScreen(d)))),
+            const Naslov('Planinarska udruženja'),
             for (final u in udruzenja)
-              ExpansionTile(
-                title: Text(u.naziv),
-                children: [
-                  ListTile(title: Text(u.opis)),
-                  if (u.adresa != null)
+              Kartica(
+                child: ExpansionTile(
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  leading: const Icon(Icons.groups_outlined),
+                  title: Text(u.naziv),
+                  children: [
+                    ListTile(title: Text(u.opis)),
+                    if (u.adresa != null)
+                      ListTile(
+                          leading: const Icon(Icons.location_on_outlined),
+                          title: Text(u.adresa!)),
                     ListTile(
-                        leading: const Icon(Icons.location_on),
-                        title: Text(u.adresa!)),
-                  ListTile(
-                      leading: const Icon(Icons.call),
-                      title: Text(u.telefon),
-                      onTap: () =>
-                          launchUrl(Uri(scheme: 'tel', path: u.telefon))),
-                ],
+                        leading: const Icon(Icons.call),
+                        title: Text(u.telefon),
+                        onTap: () =>
+                            launchUrl(Uri(scheme: 'tel', path: u.telefon))),
+                  ],
+                ),
               ),
           ],
         ),
