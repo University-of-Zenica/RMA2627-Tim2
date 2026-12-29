@@ -7,6 +7,7 @@ import 'dnevnik_screen.dart';
 import 'domovi_screen.dart';
 import 'gss_screen.dart';
 import 'lista_screen.dart';
+import 'profil_screen.dart';
 import 'snimanje_screen.dart';
 import 'ture_screen.dart';
 import 'vodici_screen.dart';
@@ -29,6 +30,10 @@ class HomeScreen extends StatelessWidget {
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('Planinar.BA'), actions: [
+        IconButton(
+            tooltip: 'Moj profil',
+            icon: const Icon(Icons.person),
+            onPressed: () => _otvori(context, const ProfilScreen())),
         IconButton(
             tooltip: 'Odjava',
             icon: const Icon(Icons.logout),

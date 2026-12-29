@@ -26,6 +26,7 @@ class _State extends State<SnimanjeScreen> {
   var _uspon = 0.0;
   double? _visina;
   var _pokrece = false;
+  Vrh? _cilj;
   final _novi = <String>[]; // bedževi osvojeni na ovoj ruti
 
   @override
@@ -185,6 +186,27 @@ class _State extends State<SnimanjeScreen> {
                   'vrijeme'),
             ]),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(children: [
+              DropdownButton<Vrh>(
+                value: _cilj,
+                hint: const Text('Izaberite ciljni vrh'),
+                items: [
+                  for (final v in bazaVrhova)
+                    DropdownMenuItem(value: v, child: Text(v.naziv)),
+                ],
+                onChanged: (v) {
+                  setState(() => _cilj = v);
+                  if (v != null) _mapa.move(LatLng(v.lat, v.lng), 13);
+                },
+              ),
+              const Spacer(),
+              if (_cilj != null && _tacke.isNotEmpty)
+                Text(
+                    'Još ${(Geolocator.distanceBetween(_tacke.last.latitude, _tacke.last.longitude, _cilj!.lat, _cilj!.lng) / 1000).toStringAsFixed(2)} km zračno'),
+            ]),
+          ),
           Expanded(
             child: FlutterMap(
               mapController: _mapa,
@@ -198,6 +220,14 @@ class _State extends State<SnimanjeScreen> {
                 if (linija.length > 1)
                   PolylineLayer(polylines: [
                     Polyline(points: linija, strokeWidth: 5, color: markacija),
+                  ]),
+                if (_cilj != null)
+                  MarkerLayer(markers: [
+                    Marker(
+                        point: LatLng(_cilj!.lat, _cilj!.lng),
+                        width: 40,
+                        height: 40,
+                        child: const Icon(Icons.flag, size: 36, color: bor)),
                   ]),
                 if (linija.isNotEmpty)
                   MarkerLayer(markers: [
