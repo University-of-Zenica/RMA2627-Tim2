@@ -16,6 +16,15 @@ class AppData extends ChangeNotifier {
   final prijave = <Tura>{};
   final zavrsene = <Tura>{};
 
+  var _snimKm = 0.0;
+  var _snimUspon = 0;
+
+  Future<void> dodajSnimak(double km, int uspon) async {
+    _snimKm += km;
+    _snimUspon += uspon;
+    await _spremi();
+  }
+
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     Iterable<Tura> nadji(String k) {
@@ -25,6 +34,8 @@ class AppData extends ChangeNotifier {
 
     prijave.addAll(nadji('prijave'));
     zavrsene.addAll(nadji('zavrsene'));
+    _snimKm = p.getDouble('snimKm') ?? 0;
+    _snimUspon = p.getInt('snimUspon') ?? 0;
     notifyListeners();
   }
 
@@ -33,6 +44,8 @@ class AppData extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     await p.setStringList('prijave', [for (final t in prijave) t.naziv]);
     await p.setStringList('zavrsene', [for (final t in zavrsene) t.naziv]);
+    await p.setDouble('snimKm', _snimKm);
+    await p.setInt('snimUspon', _snimUspon);
   }
 
   void prijavi(Tura t) {
@@ -50,8 +63,8 @@ class AppData extends ChangeNotifier {
     _spremi();
   }
 
-  double get km => zavrsene.fold(0, (s, t) => s + t.km);
-  int get uspon => zavrsene.fold(0, (s, t) => s + t.uspon);
+  double get km => zavrsene.fold(_snimKm, (s, t) => s + t.km);
+  int get uspon => zavrsene.fold(_snimUspon, (s, t) => s + t.uspon);
 }
 
 final appData = AppData();

@@ -12,7 +12,7 @@ class DnevnikScreen extends StatelessWidget {
           builder: (context, _) => ListView(
             children: [
               ListTile(
-                title: Text('${appData.km} km, ${appData.uspon} m uspona'),
+                title: Text('${appData.km.toStringAsFixed(1)} km, ${appData.uspon} m uspona'),
                 subtitle: Text('Bedževa: ${appData.zavrsene.length}'),
               ),
               ListTile(

@@ -3,6 +3,7 @@ import 'data/app_data.dart';
 import 'data/auth.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +18,7 @@ class PlaninarApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Planinar.BA',
-        theme: ThemeData(colorSchemeSeed: const Color(0xFF1F5C45)),
+        theme: tema,
         home: prijavljen ? const HomeScreen() : const LoginScreen(),
       );
 }
