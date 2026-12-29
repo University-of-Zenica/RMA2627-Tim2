@@ -15,6 +15,11 @@ class DnevnikScreen extends StatelessWidget {
                 title: Text('${appData.km} km, ${appData.uspon} m uspona'),
                 subtitle: Text('Bedževa: ${appData.zavrsene.length}'),
               ),
+              ListTile(
+                title: const Text('Napredak do cilja od 100 km'),
+                subtitle: LinearProgressIndicator(
+                    value: (appData.km / 100).clamp(0, 1).toDouble()),
+              ),
               for (final t in appData.zavrsene)
                 ListTile(
                     leading: const Icon(Icons.military_tech),

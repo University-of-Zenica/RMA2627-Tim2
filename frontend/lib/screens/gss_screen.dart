@@ -17,6 +17,13 @@ class _State extends State<GssScreen> {
     'Hitna pomoć': '124',
   };
 
+  static const upute = {
+    'Prije polaska': 'Provjerite prognozu i javite nekome rutu i vrijeme povratka.',
+    'Ako se izgubite': 'Stanite, ostanite smireni i nemojte silaziti nepoznatim terenom.',
+    'Nevrijeme': 'Siđite s grebena i vrha, sklonite se dalje od usamljenog drveća.',
+    'Povreda': 'Pozovite pomoć, utoplite povrijeđenog i ne ostavljajte ga samog.',
+  };
+
   String? _lokacija;
   var _poruka = 'Lokacija još nije dohvaćena.';
 
@@ -67,6 +74,12 @@ class _State extends State<GssScreen> {
                 trailing: Text(b.value),
                 leading: const Icon(Icons.call),
                 onTap: () => launchUrl(Uri(scheme: 'tel', path: b.value)),
+              ),
+            const ListTile(title: Text('Sigurnosne upute (rade i offline)')),
+            for (final u in upute.entries)
+              ExpansionTile(
+                title: Text(u.key),
+                children: [ListTile(title: Text(u.value))],
               ),
           ],
         ),
