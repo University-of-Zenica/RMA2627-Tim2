@@ -22,7 +22,7 @@ class ListaScreen extends StatelessWidget {
             for (final s in stavke)
               ListTile(
                 title: Text(s.naziv),
-                subtitle: Text(s.opis),
+                subtitle: Text('${s.kategorija}: ${s.opis}'),
                 onTap: s.lat == null
                     ? null
                     : () => Navigator.push(

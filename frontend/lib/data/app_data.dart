@@ -4,8 +4,8 @@ import '../models/models.dart';
 
 // Probni podaci. Vrijednosti su izmišljene i treba ih zamijeniti stvarnim.
 const mjesta = [
-  Mjesto('Primjer vidikovca', 'Probni opis vidikovca.', lat: 44.2, lng: 17.9),
-  Mjesto('Primjer izvora', 'Probni opis izvora.', lat: 44.25, lng: 17.85),
+  Mjesto('Primjer vidikovca', 'Probni opis vidikovca.', lat: 44.2, lng: 17.9, kategorija: 'Vidikovac'),
+  Mjesto('Primjer izvora', 'Probni opis izvora.', lat: 44.25, lng: 17.85, kategorija: 'Izvor'),
 ];
 const ture = [
   Tura('Probna tura A', 'Lahka', 6, 300, 'Kratka probna tura za početnike.'),

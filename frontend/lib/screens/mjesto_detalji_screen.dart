@@ -14,6 +14,7 @@ class MjestoDetaljiScreen extends StatefulWidget {
 class _State extends State<MjestoDetaljiScreen> {
   final _unos = TextEditingController();
   var _recenzije = <String>[];
+  var _ocjena = 5;
 
   String get _kljuc => 'recenzije_${widget.mjesto.naziv}';
 
@@ -38,7 +39,7 @@ class _State extends State<MjestoDetaljiScreen> {
   Future<void> _dodaj() async {
     final tekst = _unos.text.trim();
     if (tekst.isEmpty) return;
-    setState(() => _recenzije = [..._recenzije, tekst]);
+    setState(() => _recenzije = [..._recenzije, 'Ocjena $_ocjena/5: $tekst']);
     _unos.clear();
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_kljuc, _recenzije);
@@ -66,6 +67,14 @@ class _State extends State<MjestoDetaljiScreen> {
               icon: const Icon(Icons.navigation),
               label: const Text('Navigiraj')),
           const SizedBox(height: 24),
+          DropdownButton<int>(
+            value: _ocjena,
+            onChanged: (o) => setState(() => _ocjena = o!),
+            items: [
+              for (var i = 1; i <= 5; i++)
+                DropdownMenuItem(value: i, child: Text('Ocjena $i')),
+            ],
+          ),
           TextField(
               controller: _unos,
               decoration: const InputDecoration(labelText: 'Vaša recenzija'),
