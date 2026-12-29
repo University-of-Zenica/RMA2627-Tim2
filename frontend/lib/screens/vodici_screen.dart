@@ -94,6 +94,7 @@ class _State extends State<VodicDetaljiScreen> {
         children: [
           Text(v.opis),
           Text('Prosječna ocjena: $_prosjek'),
+          Text('Bodovi: ${_recenzije.fold(0, (s, r) => s + 10 * int.parse(r.split('|').first))}'),
           const SizedBox(height: 16),
           FilledButton(
               onPressed: () => Navigator.push(
