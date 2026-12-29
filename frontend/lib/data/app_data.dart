@@ -99,6 +99,12 @@ class AppData extends ChangeNotifier {
     _spremi();
   }
 
+  // Vrhovi iz GPS bedževa i ručno upisani, bez dvostrukog brojanja.
+  int get brojVrhova => {
+        ...bedzevi,
+        for (final s in vrhovi) jsonDecode(s)['naziv'] as String
+      }.length;
+
   double get km => zavrsene.fold(_snimKm, (s, t) => s + t.km);
   int get uspon => zavrsene.fold(_snimUspon, (s, t) => s + t.uspon);
 }

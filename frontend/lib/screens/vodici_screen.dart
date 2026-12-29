@@ -13,7 +13,7 @@ class Vodic {
 
 // Probni podaci, zamijeniti stvarnim.
 final vodici = [
-  Vodic('Probni vodič A', 'Vodi lakše ture za početnike.', ture[0]),
+  Vodic('Probni vodič A', 'Vodi lakše ture za početnike.', ture[3]),
   Vodic('Probni vodič B', 'Vodi zahtjevnije ture.', ture[1]),
 ];
 

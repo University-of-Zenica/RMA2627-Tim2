@@ -56,7 +56,7 @@ class DnevnikScreen extends StatelessWidget {
                 title: Text(
                     '${appData.km.toStringAsFixed(1)} km, ${appData.uspon} m uspona'),
                 subtitle: Text(
-                    'Bedževa: ${appData.zavrsene.length}, vrhova: ${appData.vrhovi.length}'),
+                    'Bedževa: ${appData.zavrsene.length + appData.bedzevi.length}, vrhova: ${appData.brojVrhova}'),
               ),
               ListTile(
                 title: const Text('Napredak do cilja od 100 km'),
@@ -87,8 +87,8 @@ class DnevnikScreen extends StatelessWidget {
                     ('Prvih 10 km', appData.km >= 10),
                     ('100 km', appData.km >= 100),
                     ('1000 m uspona', appData.uspon >= 1000),
-                    ('Prvi vrh', appData.vrhovi.isNotEmpty),
-                    ('5 vrhova', appData.vrhovi.length >= 5),
+                    ('Prvi vrh', appData.brojVrhova >= 1),
+                    ('5 vrhova', appData.brojVrhova >= 5),
                   ])
                     Chip(
                       avatar: Icon(osvojen ? Icons.military_tech : Icons.lock_outline),
