@@ -32,6 +32,35 @@ class _State extends State<GssScreen> {
     'Brčko': '061 656 414',
   };
 
+  // Približni centri gradova, za procjenu koja je stanica najbliža.
+  static const gradovi = {
+    'Zenica': (44.2017, 17.9078),
+    'Sarajevo': (43.8563, 18.4131),
+    'Mostar': (43.3438, 17.8078),
+    'Banja Luka': (44.7722, 17.1910),
+    'Bihać': (44.8169, 15.8708),
+    'Goražde': (43.6667, 18.9756),
+    'Konjic': (43.6519, 17.9608),
+    'Visoko': (43.9889, 18.1781),
+    'Zavidovići': (44.4458, 18.1497),
+    'Brčko': (44.8727, 18.8108),
+  };
+
+  double _udaljenost(String grad) {
+    final g = gradovi[grad]!;
+    return Geolocator.distanceBetween(
+            _pozicija!.latitude, _pozicija!.longitude, g.$1, g.$2) /
+        1000;
+  }
+
+  List<MapEntry<String, String>> get _poBlizini {
+    final lista = stanice.entries.toList();
+    if (_pozicija != null) {
+      lista.sort((a, b) => _udaljenost(a.key).compareTo(_udaljenost(b.key)));
+    }
+    return lista;
+  }
+
   static const upute = {
     'Prije polaska': 'Provjerite prognozu i javite nekome rutu i vrijeme povratka.',
     'Ako se izgubite': 'Stanite, ostanite smireni i nemojte silaziti nepoznatim terenom.',
@@ -40,6 +69,7 @@ class _State extends State<GssScreen> {
   };
 
   String? _lokacija;
+  Position? _pozicija;
   var _poruka = 'Lokacija još nije dohvaćena.';
 
   Future<void> _dohvati() async {
@@ -52,6 +82,7 @@ class _State extends State<GssScreen> {
       final p = await Geolocator.getCurrentPosition();
       if (!mounted) return;
       setState(() {
+        _pozicija = p;
         _lokacija = '${p.latitude},${p.longitude}';
         _poruka = 'Vaša lokacija: $_lokacija';
       });
@@ -83,12 +114,12 @@ class _State extends State<GssScreen> {
                 icon: const Icon(Icons.sos),
                 label: const Text('Pripremi SOS poruku')),
             OutlinedButton.icon(
-                onPressed: () => launchUrl(
-                    Uri.https('www.google.com', '/maps/search/',
-                        {'api': '1', 'query': 'Gorska služba spašavanja'}),
-                    mode: LaunchMode.externalApplication),
+                onPressed: _dohvati,
                 icon: const Icon(Icons.local_hospital),
                 label: const Text('Najbliže GSS stanice')),
+            if (_pozicija != null)
+              Text(
+                  'Najbliža: GSS ${_poBlizini.first.key}, oko ${_udaljenost(_poBlizini.first.key).round()} km zračno. Spisak je poredan po blizini.'),
             const SizedBox(height: 16),
             for (final b in brojevi.entries)
               ListTile(
@@ -101,10 +132,12 @@ class _State extends State<GssScreen> {
               leading: const Icon(Icons.home_work),
               title: const Text('GSS stanice u BiH'),
               children: [
-                for (final g in stanice.entries)
+                for (final g in _poBlizini)
                   ListTile(
                     title: Text(g.key),
-                    subtitle: Text(g.value),
+                    subtitle: Text(_pozicija == null
+                        ? g.value
+                        : '${g.value}, oko ${_udaljenost(g.key).round()} km'),
                     trailing: const Icon(Icons.call),
                     onTap: () => launchUrl(Uri(
                         scheme: 'tel', path: g.value.replaceAll(' ', ''))),

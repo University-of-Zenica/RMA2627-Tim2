@@ -15,14 +15,27 @@ const domovi = [
   Dom('Planinarski dom Smet', '061824070', 'Smetovi, Zenica',
       'PD Željezara, 964 m. Dostupan vozilom.', 70, email: 'ramo_seper@hotmail.com'),
   Dom('Planinarski dom Lisac', '032407124', 'Planina Lisac, Zenica',
-      'PD Tajan, 1012 m. Dolazi se pješice.', 68),
+      'PD Tajan, 1012 m. Dolazi se samo pješice, otvoren cijele godine. Domar: 063 426 294.', 68),
 ];
 
-const udruzenja = {
-  'PD Tajan Zenica': '032407124',
-  'PD Željezara Zenica (dom Smet)': '061824070',
-  'PD ABC Zenica': '061744696',
-};
+class Udruzenje {
+  final String naziv, telefon, opis;
+  final String? adresa;
+  const Udruzenje(this.naziv, this.telefon, this.opis, {this.adresa});
+}
+
+// Izvori: prepustise.com, planinarenje.ba, psbih.ba (29.12.2026).
+const udruzenja = [
+  Udruzenje(
+      'PD Tajan Zenica',
+      '032407124',
+      'Osnovano 1949, najstarije planinarsko društvo u Zenici. Vodi dom na Liscu. '
+          'Manifestacije: Planinarska čimburijada, Decembarsko sijelo, Tajanov pohod.',
+      adresa: 'Bulevar Kralja Tvrtka I 13, Zenica'),
+  Udruzenje('PD Željezara Zenica', '061824070', 'Vodi planinarski dom Smet.',
+      adresa: 'Fra Ivana Jukića 1, Zenica'),
+  Udruzenje('PD ABC Zenica', '061744696', 'Planinarsko društvo iz Zenice.'),
+];
 
 class DomoviScreen extends StatelessWidget {
   const DomoviScreen({super.key});
@@ -40,14 +53,20 @@ class DomoviScreen extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => DomDetaljiScreen(d))),
               ),
             const ListTile(title: Text('Planinarska udruženja')),
-            for (final u in udruzenja.entries)
+            for (final u in udruzenja)
               ExpansionTile(
-                title: Text(u.key),
+                title: Text(u.naziv),
                 children: [
+                  ListTile(title: Text(u.opis)),
+                  if (u.adresa != null)
+                    ListTile(
+                        leading: const Icon(Icons.location_on),
+                        title: Text(u.adresa!)),
                   ListTile(
                       leading: const Icon(Icons.call),
-                      title: Text(u.value),
-                      onTap: () => launchUrl(Uri(scheme: 'tel', path: u.value))),
+                      title: Text(u.telefon),
+                      onTap: () =>
+                          launchUrl(Uri(scheme: 'tel', path: u.telefon))),
                 ],
               ),
           ],

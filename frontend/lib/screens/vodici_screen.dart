@@ -4,6 +4,7 @@ import '../data/app_data.dart';
 import '../models/models.dart';
 import 'tura_detalji_screen.dart';
 import 'objave_screen.dart';
+import 'verifikacija_screen.dart';
 
 class Vodic {
   final String ime, opis;
@@ -23,6 +24,13 @@ class VodiciScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Vodiči'), actions: [
+          IconButton(
+              tooltip: 'Verifikacija vodiča',
+              icon: const Icon(Icons.how_to_reg),
+              onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const VerifikacijaScreen()))),
           IconButton(
               tooltip: 'Organizovane ture',
               icon: const Icon(Icons.event),

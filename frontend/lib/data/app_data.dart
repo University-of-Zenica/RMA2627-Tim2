@@ -9,6 +9,11 @@ const mjesta = [
   Mjesto('Lisac', 'Planina kod Zenice. Planinarski dom je na 1012 m.', lat: 44.2608, lng: 17.8533, kategorija: 'Planina'),
   Mjesto('Prokoško jezero', 'Ledničko jezero na planini Vranici.', lat: 43.9573, lng: 17.7547, kategorija: 'Jezero'),
   Mjesto('Bijambare', 'Zaštićeno područje s pećinama između Sarajeva i Olova.', lat: 44.0892, lng: 18.5047, kategorija: 'Pećina'),
+  // Izvori: Via Dinarica (Lisac), Wikiwand (Žuta tabija, Vrelo Bosne), Wikipedia (Vrelo Bune).
+  Mjesto('Vidikovac Lisac', 'Vidikovac na Liscu. Pogled na Bjelašnicu, Vranicu i Vlašić, a na sjever na Konjuh i Tajan.', lat: 44.267057, lng: 17.851771, kategorija: 'Vidikovac'),
+  Mjesto('Žuta tabija', 'Tvrđava iz 18. stoljeća na Jekovcu s pogledom na Sarajevo.', lat: 43.86148, lng: 18.437741, kategorija: 'Vidikovac'),
+  Mjesto('Vrelo Bosne', 'Izvor rijeke Bosne pod Igmanom, zaštićeni spomenik prirode.', lat: 43.818867, lng: 18.269447, kategorija: 'Izvor'),
+  Mjesto('Vrelo Bune', 'Kraško vrelo u Blagaju kod Mostara, uz tekiju iz 16. stoljeća.', lat: 43.257266, lng: 17.903581, kategorija: 'Izvor'),
 ];
 // Izvor: trail.viadinarica.com (29.12.2026).
 const ture = [
