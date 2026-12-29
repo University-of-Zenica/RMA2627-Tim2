@@ -1,6 +1,7 @@
 class Mjesto {
   final String naziv, opis;
-  const Mjesto(this.naziv, this.opis);
+  final double? lat, lng;
+  const Mjesto(this.naziv, this.opis, {this.lat, this.lng});
 }
 
 class Tura {

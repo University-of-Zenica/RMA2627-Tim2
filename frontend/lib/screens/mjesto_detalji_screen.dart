@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../models/models.dart';
+
+class MjestoDetaljiScreen extends StatefulWidget {
+  final Mjesto mjesto;
+  const MjestoDetaljiScreen(this.mjesto, {super.key});
+
+  @override
+  State<MjestoDetaljiScreen> createState() => _State();
+}
+
+class _State extends State<MjestoDetaljiScreen> {
+  final _unos = TextEditingController();
+  var _recenzije = <String>[];
+
+  String get _kljuc => 'recenzije_${widget.mjesto.naziv}';
+
+  @override
+  void initState() {
+    super.initState();
+    _ucitaj();
+  }
+
+  @override
+  void dispose() {
+    _unos.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ucitaj() async {
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _recenzije = p.getStringList(_kljuc) ?? []);
+  }
+
+  Future<void> _dodaj() async {
+    final tekst = _unos.text.trim();
+    if (tekst.isEmpty) return;
+    setState(() => _recenzije = [..._recenzije, tekst]);
+    _unos.clear();
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList(_kljuc, _recenzije);
+  }
+
+  Future<void> _navigiraj() => launchUrl(Uri.https('www.google.com',
+      '/maps/dir/', {
+        'api': '1',
+        'destination': '${widget.mjesto.lat},${widget.mjesto.lng}',
+      }));
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.mjesto;
+    return Scaffold(
+      appBar: AppBar(title: Text(m.naziv)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(m.opis),
+          Text('GPS: ${m.lat}, ${m.lng}'),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+              onPressed: _navigiraj,
+              icon: const Icon(Icons.navigation),
+              label: const Text('Navigiraj')),
+          const SizedBox(height: 24),
+          TextField(
+              controller: _unos,
+              decoration: const InputDecoration(labelText: 'Vaša recenzija'),
+              onSubmitted: (_) => _dodaj()),
+          TextButton(onPressed: _dodaj, child: const Text('Dodaj recenziju')),
+          for (final r in _recenzije)
+            ListTile(leading: const Icon(Icons.comment), title: Text(r)),
+        ],
+      ),
+    );
+  }
+}

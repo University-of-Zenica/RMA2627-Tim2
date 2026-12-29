@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
+import 'mjesto_detalji_screen.dart';
 
 class ListaScreen extends StatelessWidget {
   final String naslov;
@@ -12,7 +13,16 @@ class ListaScreen extends StatelessWidget {
         body: ListView(
           children: [
             for (final s in stavke)
-              ListTile(title: Text(s.naziv), subtitle: Text(s.opis)),
+              ListTile(
+                title: Text(s.naziv),
+                subtitle: Text(s.opis),
+                onTap: s.lat == null
+                    ? null
+                    : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => MjestoDetaljiScreen(s))),
+              ),
           ],
         ),
       );
