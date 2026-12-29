@@ -67,6 +67,13 @@ class _State extends State<GssScreen> {
                 onPressed: _lokacija == null ? null : _posalji,
                 icon: const Icon(Icons.sos),
                 label: const Text('Pripremi SOS poruku')),
+            OutlinedButton.icon(
+                onPressed: () => launchUrl(
+                    Uri.https('www.google.com', '/maps/search/',
+                        {'api': '1', 'query': 'Gorska služba spašavanja'}),
+                    mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.local_hospital),
+                label: const Text('Najbliže GSS stanice')),
             const SizedBox(height: 16),
             for (final b in brojevi.entries)
               ListTile(

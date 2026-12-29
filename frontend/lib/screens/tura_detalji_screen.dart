@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
 import '../models/models.dart';
+import '../widgets/dodaci.dart';
 
 class TuraDetaljiScreen extends StatelessWidget {
   final Tura tura;
@@ -19,6 +20,7 @@ class TuraDetaljiScreen extends StatelessWidget {
               Text('Težina: ${tura.tezina}'),
               Text('Dužina: ${tura.km} km'),
               Text('Visinska razlika: ${tura.uspon} m'),
+              RutaTure(tura.naziv),
               const SizedBox(height: 24),
               if (appData.zavrsene.contains(tura))
                 const Text('Tura je završena i bedž je dodan u dnevnik.')

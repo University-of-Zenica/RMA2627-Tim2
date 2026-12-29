@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/models.dart';
+import '../widgets/dodaci.dart';
 
 class MjestoDetaljiScreen extends StatefulWidget {
   final Mjesto mjesto;
@@ -61,6 +62,7 @@ class _State extends State<MjestoDetaljiScreen> {
         children: [
           Text(m.opis),
           Text('GPS: ${m.lat}, ${m.lng}'),
+          Galerija(m.naziv),
           const SizedBox(height: 16),
           FilledButton.icon(
               onPressed: _navigiraj,
