@@ -7,7 +7,6 @@ const mjesta = [
   Mjesto('Primjer vidikovca', 'Probni opis vidikovca.', lat: 44.2, lng: 17.9),
   Mjesto('Primjer izvora', 'Probni opis izvora.', lat: 44.25, lng: 17.85),
 ];
-const vodici = [Mjesto('Primjer vodiča', 'Verifikovan profil i ocjene.')];
 const ture = [
   Tura('Probna tura A', 'Lahka', 6, 300, 'Kratka probna tura za početnike.'),
   Tura('Probna tura B', 'Srednja', 12, 750, 'Duža probna tura s većim usponom.'),

@@ -7,6 +7,7 @@ import 'domovi_screen.dart';
 import 'gss_screen.dart';
 import 'lista_screen.dart';
 import 'ture_screen.dart';
+import 'vodici_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -18,7 +19,7 @@ class HomeScreen extends StatelessWidget {
       ('Domovi i udruženja', Icons.cabin, const DomoviScreen()),
       ('Sigurnost i pomoć', Icons.sos, const GssScreen()),
       ('Ture i izazovi', Icons.hiking, const TureScreen()),
-      ('Vodiči', Icons.badge, const ListaScreen('Vodiči', vodici)),
+      ('Vodiči', Icons.badge, const VodiciScreen()),
       ('Moj dnevnik', Icons.book, const DnevnikScreen()),
     ];
     return Scaffold(
