@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import '../data/app_data.dart';
+import '../data/vrhovi.dart';
 import '../theme.dart';
 
 class SnimanjeScreen extends StatefulWidget {
@@ -25,6 +26,7 @@ class _State extends State<SnimanjeScreen> {
   var _uspon = 0.0;
   double? _visina;
   var _pokrece = false;
+  final _novi = <String>[]; // bedževi osvojeni na ovoj ruti
 
   @override
   void dispose() {
@@ -53,6 +55,7 @@ class _State extends State<SnimanjeScreen> {
         return;
       }
       _tacke.clear();
+      _novi.clear();
       _metri = 0;
       _uspon = 0;
       _visina = null;
@@ -96,6 +99,14 @@ class _State extends State<SnimanjeScreen> {
       _uspon += p.altitude - v;
       _visina = p.altitude;
     }
+    for (final v in bazaVrhova) {
+      if (!appData.bedzevi.contains(v.naziv) &&
+          Geolocator.distanceBetween(p.latitude, p.longitude, v.lat, v.lng) <= 150) {
+        appData.osvoji(v.naziv);
+        _novi.add(v.naziv);
+        _javi('Stigli ste na vrh: ${v.naziv}');
+      }
+    }
     setState(() => _tacke.add(p));
     _mapa.move(LatLng(p.latitude, p.longitude), 16);
   }
@@ -106,6 +117,20 @@ class _State extends State<SnimanjeScreen> {
     _vrijeme.stop();
     if (!mounted) return;
     setState(() => _sub = null);
+    if (_novi.isNotEmpty) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          icon: const Icon(Icons.military_tech, size: 56),
+          title: const Text('Novi bedž'),
+          content: Text(_novi.join('\n'), textAlign: TextAlign.center),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Super')),
+          ],
+        ),
+      );
+      if (!mounted) return;
+    }
     if (_tacke.length < 2) {
       _javi('Premalo tačaka, tura nije spremljena.');
       return;
@@ -195,7 +220,7 @@ class _State extends State<SnimanjeScreen> {
                   const SizedBox(height: 8),
                   FilledButton(
                       onPressed: _pokrece ? null : (snima ? _zaustavi : _kreni),
-                      child: Text(snima ? 'Zaustavi i spremi' : 'Počni snimati')),
+                      child: Text(snima ? 'Zaustavi i spremi' : 'Kreni na rutu')),
                   if (!snima && _tacke.length > 1)
                     TextButton(
                         onPressed: _kopirajGpx, child: const Text('Kopiraj GPX')),

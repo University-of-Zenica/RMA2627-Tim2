@@ -77,7 +77,7 @@ class HomeScreen extends StatelessWidget {
                       style: FilledButton.styleFrom(backgroundColor: markacija),
                       onPressed: () => _otvori(context, const SnimanjeScreen()),
                       icon: const Icon(Icons.route),
-                      label: const Text('Snimi turu')),
+                      label: const Text('Kreni na rutu')),
                   const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, c) => Wrap(

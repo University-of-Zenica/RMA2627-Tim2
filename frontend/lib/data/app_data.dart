@@ -31,6 +31,13 @@ class AppData extends ChangeNotifier {
 
   var rute = <String>[];
   var vrhovi = <String>[];
+  var bedzevi = <String>[];
+
+  Future<void> osvoji(String vrh) async {
+    if (bedzevi.contains(vrh)) return;
+    bedzevi = [...bedzevi, vrh];
+    await _spremi();
+  }
 
   Future<void> dodajVrh(String vrh) async {
     vrhovi = [...vrhovi, vrh];
@@ -59,6 +66,7 @@ class AppData extends ChangeNotifier {
     zavrsene.addAll(nadji('zavrsene'));
     rute = p.getStringList('rute') ?? [];
     vrhovi = p.getStringList('vrhovi') ?? [];
+    bedzevi = p.getStringList('bedzevi') ?? [];
     _snimKm = p.getDouble('snimKm') ?? 0;
     _snimUspon = p.getInt('snimUspon') ?? 0;
     notifyListeners();
@@ -71,6 +79,7 @@ class AppData extends ChangeNotifier {
     await p.setStringList('zavrsene', [for (final t in zavrsene) t.naziv]);
     await p.setStringList('rute', rute);
     await p.setStringList('vrhovi', vrhovi);
+    await p.setStringList('bedzevi', bedzevi);
     await p.setDouble('snimKm', _snimKm);
     await p.setInt('snimUspon', _snimUspon);
   }

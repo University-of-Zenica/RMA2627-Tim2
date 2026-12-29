@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import '../data/app_data.dart';
+import '../data/vrhovi.dart';
 import '../theme.dart';
 
 class DnevnikScreen extends StatelessWidget {
@@ -62,6 +63,16 @@ class DnevnikScreen extends StatelessWidget {
                 subtitle: LinearProgressIndicator(
                     value: (appData.km / 100).clamp(0, 1).toDouble()),
               ),
+              for (final v in bazaVrhova)
+                ListTile(
+                  leading: Icon(appData.bedzevi.contains(v.naziv)
+                      ? Icons.military_tech
+                      : Icons.lock_outline),
+                  title: Text('${v.naziv}, ${v.visina} m'),
+                  subtitle: Text(appData.bedzevi.contains(v.naziv)
+                      ? 'Bedž osvojen'
+                      : 'Dođite na vrh dok snimate rutu'),
+                ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: FilledButton.icon(
