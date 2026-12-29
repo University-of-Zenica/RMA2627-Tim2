@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../data/baza.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/dodaci.dart';
@@ -41,16 +42,49 @@ class _State extends State<MjestoDetaljiScreen> {
     return (ocjene.reduce((a, b) => a + b) / ocjene.length).toStringAsFixed(1);
   }
 
+  void _greska() {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Baza nije dostupna. Provjerite internet.')));
+    }
+  }
+
   Future<void> _ucitaj() async {
-    final p = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => _recenzije = p.getStringList(_kljuc) ?? []);
+    var lista = <String>[];
+    try {
+      if (Baza.ukljucena) {
+        final redovi = await Baza.citaj('recenzije', {
+          'select': 'tekst',
+          'mjesto': 'eq.${widget.mjesto.naziv}',
+          'order': 'id',
+        });
+        lista = [for (final r in redovi) r['tekst'] as String];
+      } else {
+        final p = await SharedPreferences.getInstance();
+        lista = p.getStringList(_kljuc) ?? [];
+      }
+    } catch (_) {
+      _greska();
+    }
+    if (mounted) setState(() => _recenzije = lista);
   }
 
   Future<void> _dodaj() async {
     final tekst = _unos.text.trim();
     if (tekst.isEmpty) return;
-    setState(() => _recenzije = [..._recenzije, 'Ocjena $_ocjena/5: $tekst']);
+    final recenzija = 'Ocjena $_ocjena/5: $tekst';
+    if (Baza.ukljucena) {
+      try {
+        await Baza.dodaj(
+            'recenzije', {'mjesto': widget.mjesto.naziv, 'tekst': recenzija});
+        _unos.clear();
+        await _ucitaj();
+      } catch (_) {
+        _greska();
+      }
+      return;
+    }
+    setState(() => _recenzije = [..._recenzije, recenzija]);
     _unos.clear();
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_kljuc, _recenzije);

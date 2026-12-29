@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../data/baza.dart';
 
 class ObjaveScreen extends StatefulWidget {
   const ObjaveScreen({super.key});
@@ -16,12 +17,37 @@ class _State extends State<ObjaveScreen> {
   @override
   void initState() {
     super.initState();
-    SharedPreferences.getInstance().then((p) {
-      if (!mounted) return;
-      setState(() {
-        _ture = jsonDecode(p.getString('objave') ?? '[]');
-        _ucitano = true;
-      });
+    _ucitaj();
+  }
+
+  void _greska() {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Baza nije dostupna. Provjerite internet.')));
+    }
+  }
+
+  Future<void> _ucitaj() async {
+    var lista = <dynamic>[];
+    try {
+      if (Baza.ukljucena) {
+        final redovi = await Baza.citaj('objave',
+            {'select': 'id,naziv,datum,ucesnici(ime)', 'order': 'id'});
+        lista = [
+          for (final t in redovi)
+            {...t, 'ucesnici': [for (final u in t['ucesnici']) u['ime']]}
+        ];
+      } else {
+        final p = await SharedPreferences.getInstance();
+        lista = jsonDecode(p.getString('objave') ?? '[]');
+      }
+    } catch (_) {
+      _greska();
+    }
+    if (!mounted) return;
+    setState(() {
+      _ture = lista;
+      _ucitano = true;
     });
   }
 
@@ -59,8 +85,18 @@ class _State extends State<ObjaveScreen> {
         firstDate: DateTime.now(),
         lastDate: DateTime.now().add(const Duration(days: 365)));
     if (d == null) return;
-    _ture.add({'naziv': naziv, 'datum': '${d.day}.${d.month}.${d.year}.', 'ucesnici': []});
-    await _spremi();
+    final datum = '${d.day}.${d.month}.${d.year}.';
+    if (Baza.ukljucena) {
+      try {
+        await Baza.dodaj('objave', {'naziv': naziv, 'datum': datum});
+        await _ucitaj();
+      } catch (_) {
+        _greska();
+      }
+    } else {
+      _ture.add({'naziv': naziv, 'datum': datum, 'ucesnici': []});
+      await _spremi();
+    }
   }
 
   @override
@@ -87,8 +123,18 @@ class _State extends State<ObjaveScreen> {
                             onPressed: () async {
                               final ime = await _pitaj('Prijava na turu', 'Ime i prezime');
                               if (ime == null) return;
-                              (t['ucesnici'] as List).add(ime);
-                              await _spremi();
+                              if (Baza.ukljucena) {
+                                try {
+                                  await Baza.dodaj('ucesnici',
+                                      {'objava_id': t['id'], 'ime': ime});
+                                  await _ucitaj();
+                                } catch (_) {
+                                  _greska();
+                                }
+                              } else {
+                                (t['ucesnici'] as List).add(ime);
+                                await _spremi();
+                              }
                             },
                             child: const Text('Prijavi učesnika')),
                       ],
