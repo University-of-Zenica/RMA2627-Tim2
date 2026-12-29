@@ -3,6 +3,7 @@ import '../data/app_data.dart';
 import '../data/auth.dart';
 import 'login_screen.dart';
 import 'dnevnik_screen.dart';
+import 'domovi_screen.dart';
 import 'gss_screen.dart';
 import 'lista_screen.dart';
 import 'ture_screen.dart';
@@ -14,7 +15,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final moduli = <(String, IconData, Widget)>[
       ('Zanimljiva mjesta', Icons.place, const ListaScreen('Zanimljiva mjesta', mjesta)),
-      ('Domovi i udruženja', Icons.cabin, const ListaScreen('Domovi i udruženja', domovi)),
+      ('Domovi i udruženja', Icons.cabin, const DomoviScreen()),
       ('Sigurnost i pomoć', Icons.sos, const GssScreen()),
       ('Ture i izazovi', Icons.hiking, const TureScreen()),
       ('Vodiči', Icons.badge, const ListaScreen('Vodiči', vodici)),
