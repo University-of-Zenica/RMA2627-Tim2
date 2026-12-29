@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
+import '../data/auth.dart';
+import 'login_screen.dart';
 import 'dnevnik_screen.dart';
 import 'gss_screen.dart';
 import 'lista_screen.dart';
@@ -19,7 +21,17 @@ class HomeScreen extends StatelessWidget {
       ('Moj dnevnik', Icons.book, const DnevnikScreen()),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Planinar.BA')),
+      appBar: AppBar(title: const Text('Planinar.BA'), actions: [
+        IconButton(
+            tooltip: 'Odjava',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await Auth.odjavi();
+              if (!context.mounted) return;
+              Navigator.pushReplacement(context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()));
+            }),
+      ]),
       body: ListView(
         children: [
           for (final (naziv, ikona, ekran) in moduli)
