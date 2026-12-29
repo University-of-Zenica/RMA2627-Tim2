@@ -69,6 +69,22 @@ class DnevnikScreen extends StatelessWidget {
                     icon: const Icon(Icons.flag),
                     label: const Text('Osvojio sam vrh')),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Wrap(spacing: 8, children: [
+                  for (final (naziv, osvojen) in [
+                    ('Prvih 10 km', appData.km >= 10),
+                    ('100 km', appData.km >= 100),
+                    ('1000 m uspona', appData.uspon >= 1000),
+                    ('Prvi vrh', appData.vrhovi.isNotEmpty),
+                    ('5 vrhova', appData.vrhovi.length >= 5),
+                  ])
+                    Chip(
+                      avatar: Icon(osvojen ? Icons.military_tech : Icons.lock_outline),
+                      label: Text(naziv),
+                    ),
+                ]),
+              ),
               for (final v in appData.vrhovi.map((s) => jsonDecode(s)))
                 ListTile(
                     leading: const Icon(Icons.terrain),

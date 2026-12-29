@@ -31,6 +31,15 @@ class _State extends State<MjestoDetaljiScreen> {
     super.dispose();
   }
 
+  String get _prosjek {
+    final ocjene = [
+      for (final r in _recenzije)
+        int.tryParse(RegExp(r'^Ocjena (\d)/5').firstMatch(r)?.group(1) ?? '')
+    ].whereType<int>().toList();
+    if (ocjene.isEmpty) return 'još nema ocjena';
+    return (ocjene.reduce((a, b) => a + b) / ocjene.length).toStringAsFixed(1);
+  }
+
   Future<void> _ucitaj() async {
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
@@ -63,6 +72,7 @@ class _State extends State<MjestoDetaljiScreen> {
           Text(m.opis),
           Text('GPS: ${m.lat}, ${m.lng}'),
           Galerija(m.naziv),
+          Text('Prosječna ocjena: $_prosjek'),
           const SizedBox(height: 16),
           FilledButton.icon(
               onPressed: _navigiraj,
