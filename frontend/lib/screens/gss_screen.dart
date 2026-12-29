@@ -18,6 +18,20 @@ class _State extends State<GssScreen> {
     'Hitna pomoć': '124',
   };
 
+  // Izvori: fgss.ba, gsszenica.org, pdklekovaca.org (29.12.2026).
+  static const stanice = {
+    'Zenica': '062 997 522',
+    'Sarajevo': '061 299 443',
+    'Mostar': '061 250 394',
+    'Banja Luka': '066 345 112',
+    'Bihać': '061 144 248',
+    'Goražde': '061 572 982',
+    'Konjic': '062 205 881',
+    'Visoko': '061 593 828',
+    'Zavidovići': '061 985 333',
+    'Brčko': '061 656 414',
+  };
+
   static const upute = {
     'Prije polaska': 'Provjerite prognozu i javite nekome rutu i vrijeme povratka.',
     'Ako se izgubite': 'Stanite, ostanite smireni i nemojte silaziti nepoznatim terenom.',
@@ -83,10 +97,20 @@ class _State extends State<GssScreen> {
                 leading: const Icon(Icons.call),
                 onTap: () => launchUrl(Uri(scheme: 'tel', path: b.value)),
               ),
-            const ListTile(
-                leading: Icon(Icons.home_work),
-                title: Text('GSS Stanica Zenica'),
-                subtitle: Text('Spasilačka stanica: Smetovski put bb\nSjedište: Velikog sudije Građeše 19')),
+            ExpansionTile(
+              leading: const Icon(Icons.home_work),
+              title: const Text('GSS stanice u BiH'),
+              children: [
+                for (final g in stanice.entries)
+                  ListTile(
+                    title: Text(g.key),
+                    subtitle: Text(g.value),
+                    trailing: const Icon(Icons.call),
+                    onTap: () => launchUrl(Uri(
+                        scheme: 'tel', path: g.value.replaceAll(' ', ''))),
+                  ),
+              ],
+            ),
             const ListTile(title: Text('Sigurnosne upute (rade i offline)')),
             for (final u in upute.entries)
               ExpansionTile(

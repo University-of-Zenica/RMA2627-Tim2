@@ -3,14 +3,23 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 
-// Probni podaci. Vrijednosti su izmišljene i treba ih zamijeniti stvarnim.
+// Mjesta: koordinate s PeakVisor i Wikipedije (29.12.2026). Ture su ispod.
 const mjesta = [
-  Mjesto('Primjer vidikovca', 'Probni opis vidikovca.', lat: 44.2, lng: 17.9, kategorija: 'Vidikovac'),
-  Mjesto('Primjer izvora', 'Probni opis izvora.', lat: 44.25, lng: 17.85, kategorija: 'Izvor'),
+  Mjesto('Tvrđava Vranduk', 'Srednjovjekovna tvrđava iznad rijeke Bosne, nacionalni spomenik.', lat: 44.2915, lng: 17.9039, kategorija: 'Kultura'),
+  Mjesto('Lisac', 'Planina kod Zenice. Planinarski dom je na 1012 m.', lat: 44.2608, lng: 17.8533, kategorija: 'Planina'),
+  Mjesto('Prokoško jezero', 'Ledničko jezero na planini Vranici.', lat: 43.9573, lng: 17.7547, kategorija: 'Jezero'),
+  Mjesto('Bijambare', 'Zaštićeno područje s pećinama između Sarajeva i Olova.', lat: 44.0892, lng: 18.5047, kategorija: 'Pećina'),
 ];
+// Izvor: trail.viadinarica.com (29.12.2026).
 const ture = [
-  Tura('Probna tura A', 'Lahka', 6, 300, 'Kratka probna tura za početnike.'),
-  Tura('Probna tura B', 'Srednja', 12, 750, 'Duža probna tura s većim usponom.'),
+  Tura('Vranduk - Pepelari', 'Umjerena', 29.9, 1033, 'Silazak 1433 m. Podaci: Via Dinarica.'),
+  Tura('Ovnak - Vranduk', 'Umjerena', 22.8, 696, 'Silazak 1105 m. Podaci: Via Dinarica.'),
+  Tura('Jastrebac - Pašinac - Ovnak', 'Umjerena', 16.3, 527, 'Silazak 709 m. Podaci: Via Dinarica.'),
+  Tura('Lisac - Vranduk', 'Lahka', 14, 145, 'Silazak 827 m. Podaci: Via Dinarica.'),
+  Tura('Vranduk - Gladovići', 'Lahka', 20.6, 1047, 'Silazak 997 m. Podaci: Via Dinarica.'),
+  Tura('Gladovići - Pepelari', 'Lahka', 14.3, 692, 'Silazak 650 m. Podaci: Via Dinarica.'),
+  Tura('Pepelari - Ponijeri', 'Lahka', 30.1, 1155, 'Silazak 767 m. Podaci: Via Dinarica.'),
+  Tura('Gladovići - Nemila', 'Nije navedena', 8.8, 431, 'Silazak 723 m. Podaci: Via Dinarica.'),
 ];
 
 class AppData extends ChangeNotifier {
