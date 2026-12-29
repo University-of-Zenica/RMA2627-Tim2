@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import 'mjesto_detalji_screen.dart';
+import 'mapa_screen.dart';
 
 class ListaScreen extends StatelessWidget {
   final String naslov;
@@ -9,7 +10,13 @@ class ListaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(naslov)),
+        appBar: AppBar(title: Text(naslov), actions: [
+          IconButton(
+              tooltip: 'Mapa',
+              icon: const Icon(Icons.map),
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => MapaScreen(stavke)))),
+        ]),
         body: ListView(
           children: [
             for (final s in stavke)
