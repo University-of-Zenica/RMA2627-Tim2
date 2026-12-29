@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'data/app_data.dart';
 import 'screens/home_screen.dart';
 
-void main() => runApp(const PlaninarApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await appData.load();
+  runApp(const PlaninarApp());
+}
 
 class PlaninarApp extends StatelessWidget {
   const PlaninarApp({super.key});

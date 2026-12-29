@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
+import 'tura_detalji_screen.dart';
 
 class TureScreen extends StatelessWidget {
   const TureScreen({super.key});
@@ -15,15 +16,15 @@ class TureScreen extends StatelessWidget {
                 ListTile(
                   title: Text(t.naziv),
                   subtitle: Text('${t.tezina}, ${t.km} km, ${t.uspon} m uspona'),
-                  trailing: appData.zavrsene.contains(t)
-                      ? const Icon(Icons.military_tech)
+                  trailing: Icon(appData.zavrsene.contains(t)
+                      ? Icons.military_tech
                       : appData.prijave.contains(t)
-                          ? OutlinedButton(
-                              onPressed: () => appData.zavrsi(t),
-                              child: const Text('Završi'))
-                          : FilledButton(
-                              onPressed: () => appData.prijavi(t),
-                              child: const Text('Prijavi se')),
+                          ? Icons.check_circle
+                          : Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => TuraDetaljiScreen(t))),
                 ),
             ],
           ),
